@@ -67,3 +67,37 @@ assert(String.copy("abcdef", 4, 99) == "ef", "string error: copy/3 length past t
 assert(String.copy("abcdef", -2, 5) == "ef", "string error: copy/3 negative start")
 assert(String.copy("abcdef", 9, 2) == "", "string error: copy/3 start past the end")
 assert(String.copy("abcdef", 0, 0) == "", "string error: copy/3 zero length")
+
+
+
+### String.replace
+assert(String.replace("a-b-c", "-", "+") == "a+b+c", "string error: replace basic")
+assert(String.replace("aaa", "aa", "b") == "ba", "string error: replace non-overlapping from the left")
+assert(String.replace("hello", "xyz", "q") == "hello", "string error: replace nothing found")
+assert(String.replace("hello", "", "q") == "hello", "string error: replace empty search")
+assert(String.replace("a-b", "-", "") == "ab", "string error: replace with empty replacement")
+assert(String.replace("ab", "abc", "x") == "ab", "string error: replace search longer than text")
+assert(String.replace("", "a", "b") == "", "string error: replace on empty text")
+assert(String.replace("abc", "abc", "xyz123") == "xyz123", "string error: replace whole text, longer replacement")
+assert(String.replace("one two one", "one", "three") == "three two three", "string error: replace longer replacement")
+assert(String.replace("one two one", "one", "1") == "1 two 1", "string error: replace shorter replacement")
+assert("a,b,c" |> String.replace(",", ";") == "a;b;c", "string error: replace with pipe")
+
+### wrong argument types: a protected call (the ? after the name) returns an error value
+assert(Error.is(String.replace?(1, "a", "b")), "string error: replace wrong type for text")
+assert(Error.is(String.replace?("abc", 1, "b")), "string error: replace wrong type for search")
+assert(Error.is(String.replace?("abc", "a", 1)), "string error: replace wrong type for replacement")
+
+### long string: "ab-" doubled 10 times is 1024 copies, 3072 characters
+fun grow_replace_text(s, n) do
+  if (n == 0) do
+    s
+  else
+    grow_replace_text(s ++ s, n - 1)
+  end
+end
+
+long_text = grow_replace_text("ab-", 10)
+assert(String.length(long_text) == 3072, "string error: replace long text length")
+assert(String.length(String.replace(long_text, "-", "++")) == 4096, "string error: replace long text, longer replacement")
+assert(String.length(String.replace(long_text, "ab-", "")) == 0, "string error: replace long text, remove everything")

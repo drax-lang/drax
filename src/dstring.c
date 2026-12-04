@@ -1,6 +1,7 @@
 #include "dstring.h"
 #include "ddefs.h"
 #include <math.h>
+#include <limits.h>
 
 drax_value dstr_to_number(d_vm* vm, int* stat) {
   drax_value a = pop(vm);
@@ -286,4 +287,79 @@ drax_value dstr_contains(d_vm *vm, int* stat) {
 
   DX_SUCESS_FN(stat);
   return (result != NULL) ? DRAX_TRUE_VAL : DRAX_FALSE_VAL;
+}
+
+
+drax_value dstr_replace(d_vm* vm, int* stat) {
+  drax_value replacement = pop(vm);
+  drax_value search = pop(vm);
+  drax_value a = pop(vm);
+
+  return_if_is_not_string(replacement, stat);
+  return_if_is_not_string(search, stat);
+  return_if_is_not_string(a, stat);
+
+  drax_string* ds_replacement = CAST_STRING(replacement);
+  drax_string* ds_search = CAST_STRING(search);
+  drax_string* ds_text = CAST_STRING(a);
+
+  int text_len = ds_text->length;
+  int search_len = ds_search->length;
+  int rep_len = ds_replacement->length;
+
+  /* nothing to search for, or search is longer than the text: unchanged */
+  if (search_len == 0 || search_len > text_len) {
+    DX_SUCESS_FN(stat);
+    return a;
+  }
+
+  /* pass 1: count non-overlapping matches, from the left */
+  int count = 0;
+  int i = 0;
+  while (i <= text_len - search_len) {
+    if (memcmp(ds_text->chars + i, ds_search->chars, search_len) == 0) {
+      count++;
+      i += search_len;
+    } else {
+      i++;
+    }
+  }
+
+  if (count == 0) {
+    DX_SUCESS_FN(stat);
+    return a;
+  }
+
+  /* final length, computed in 64 bits so it cannot wrap around */
+  long long new_len = (long long) text_len +
+                      (long long) count * ((long long) rep_len - search_len);
+
+  if (new_len >= INT_MAX) {
+    DX_ERROR_FN(stat);
+    return DS_VAL(new_derror(vm, (char*) "String.replace: result string is too long"));
+  }
+
+  char* out = (char*) malloc((size_t) new_len + 1);
+  if (out == NULL) {
+    DX_ERROR_FN(stat);
+    return DS_VAL(new_derror(vm, (char*) "String.replace: out of memory"));
+  }
+
+  /* pass 2: copy the text, swapping each match for the replacement */
+  int o = 0;
+  i = 0;
+  while (i < text_len) {
+    if (i <= text_len - search_len &&
+        memcmp(ds_text->chars + i, ds_search->chars, search_len) == 0) {
+      memcpy(out + o, ds_replacement->chars, rep_len);
+      o += rep_len;
+      i += search_len;
+    } else {
+      out[o++] = ds_text->chars[i++];
+    }
+  }
+  out[o] = '\0';
+
+  DX_SUCESS_FN(stat);
+  return DS_VAL(new_dstring(vm, out, o));
 }
