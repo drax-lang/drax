@@ -1242,7 +1242,7 @@ void create_native_modules(d_vm* vm) {
   /**
    * String module
    */
-  drax_native_module* string = new_native_module(vm, "String", 11);
+  drax_native_module* string = new_native_module(vm, "String", 12);
   const drax_native_module_helper string_helper[] = {
     {2, "split", dstr_split },
     {1, "length", dstr_length },
@@ -1253,6 +1253,7 @@ void create_native_modules(d_vm* vm) {
     {1, "to_lowercase", dstr_to_lowercase },
     {1, "to_number", dstr_to_number },
     {2, "contains", dstr_contains },
+    {3, "replace" , dstr_replace },
   };
 
   put_fun_on_module(string, string_helper, sizeof(string_helper) / sizeof(drax_native_module_helper)); 
