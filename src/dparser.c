@@ -1203,6 +1203,14 @@ void process_if(d_vm* vm, bool v) {
   
   remove_u = 0;
   if (eq_and_next(DTK_ELSE)) {
+    /* "else if" on the same line: the nested if closes both with its 'end' */
+    if (get_current_token() == DTK_IF && parser.current.line == parser.prev.line) {
+      eq_and_next(DTK_IF);
+      process_if(vm, v);
+      patch_jump(vm, else_jump);
+      return;
+    }
+
     while (
       (get_current_token() != DTK_EOF) &&
       (get_current_token() != DTK_END))

@@ -68,6 +68,9 @@ DRAX_MAX_CALL_DEPTH=1000 ./bin/drax ./tests/drax/tail_calls.dx
 
 ./bin/drax ./tests/drax/edge_cases.dx
 
+# "else if" shares one end; its branches must stay tail calls
+DRAX_MAX_CALL_DEPTH=1000 ./bin/drax ./tests/drax/else_if.dx
+
 ./bin/drax ./tests/drax/error_handling.dx
 
 ./bin/drax ./tests/drax/module_lookup.dx

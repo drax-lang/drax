@@ -1,0 +1,85 @@
+fun classify(n) do
+  if (n < 0) do
+    "neg"
+  else if (n == 0) do
+    "zero"
+  else if (n < 10) do
+    "small"
+  else
+    "big"
+  end
+end
+
+assert(classify(-5) == "neg", "else if error: first branch")
+assert(classify(0) == "zero", "else if error: second branch")
+assert(classify(7) == "small", "else if error: third branch")
+assert(classify(50) == "big", "else if error: else branch")
+
+### without else the chain evaluates to nil
+fun no_else(n) do
+  if (n == 1) do
+    "one"
+  else if (n == 2) do
+    "two"
+  end
+end
+
+assert(no_else(1) == "one", "else if error: no else, first")
+assert(no_else(2) == "two", "else if error: no else, second")
+assert(no_else(3) == nil, "else if error: no else, nothing matches")
+
+### "if" on the line after "else" is a nested if and keeps its own end
+fun nested(n) do
+  if (n == 1) do
+    "a"
+  else
+    x = n * 2
+    if (x == 4) do
+      "b"
+    else
+      "c"
+    end
+  end
+end
+
+assert(nested(2) == "b", "else if error: nested if in else")
+assert(nested(3) == "c", "else if error: nested if in else, last")
+
+### tail calls inside an elif chain must not grow the stack
+fun count(n, acc) do
+  if (n == 0) do
+    acc
+  else if (Number.is_even(n)) do
+    count(n - 1, acc + 2)
+  else
+    count(n - 1, acc + 1)
+  end
+end
+
+assert(count(1000000, 0) == 1500000, "else if error: tail call")
+
+### the chain used as a value, on a single line
+x = 3
+r = if (x == 1) do 10 else if (x == 2) do 20 else if (x == 3) do 30 else 40 end
+assert(r == 30, "else if error: single line value")
+
+### empty branches evaluate to nil
+empty = if (x == 1) do
+else if (x == 3) do
+else
+end
+assert(empty == nil, "else if error: empty branches")
+
+### an if inside an else-if branch keeps its own end
+inner = if (x == 1) do
+  "no"
+else if (x == 3) do
+  if (x > 0) do
+    "in"
+  else
+    "out"
+  end
+else
+  "no"
+end
+assert(inner == "in", "else if error: if inside a branch")
