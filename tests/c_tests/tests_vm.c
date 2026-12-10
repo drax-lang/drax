@@ -198,7 +198,7 @@ static void test_control_flow(void) {
   CHECK(num_is("r = if (2 < 1) do 10 else 20 end", 20), "if: the false branch");
   CHECK(num_is("r = if (nil) do 1 else 2 end", 2), "if: nil is false");
   CHECK(num_is("r = if (0) do 1 else 2 end", 1), "if: 0 is true");
-  CHECK(num_is("r = if (1 > 2) do 1 else if (2 > 1) do 2 else 3 end end", 2), "if: nested else if");
+  CHECK(num_is("r = if (1 > 2) do 1 else if (2 > 1) do 2 else 3 end", 2), "if: else if chain with a single end");
 
   /* the right side of and/or is not evaluated when the left decides */
   CHECK(bool_is("fun boom() do undefined_name end\nr = false and boom()", 0), "logic: and does not evaluate the right side");
