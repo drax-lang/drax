@@ -1,0 +1,149 @@
+# Regex module tests
+
+# --- test ---
+assert(Regex.test("^[a-z]+$", "drax") == true, "regex test: full match")
+assert(Regex.test("^[a-z]+$", "Drax") == false, "regex test: case mismatch")
+assert(Regex.test("a.c", "abc") == true, "regex test: dot matches")
+assert(Regex.test("a.c", "ac") == false, "regex test: dot requires char")
+assert(Regex.test("^foo|bar$", "foo") == true, "regex test: alternation left")
+assert(Regex.test("^foo|bar$", "bar") == true, "regex test: alternation right")
+assert(Regex.test("^(foo|bar)$", "foobar") == false, "regex test: grouped alternation")
+
+# --- match ---
+m = Regex.match("(\\d+)-(\\d+)", "tel 12-34 x")
+assert(typeof(m) == "list", "regex match: returns list")
+assert(List.at(m, 0) == "12-34", "regex match: full")
+assert(List.at(m, 1) == "12", "regex match: group 1")
+assert(List.at(m, 2) == "34", "regex match: group 2")
+
+m2 = Regex.match("(\\d+)", "nope")
+assert(m2 == nil, "regex match: no match returns nil")
+
+m3 = Regex.match("([a-z]+)(\\d+)?", "abc")
+assert(List.at(m3, 0) == "abc", "regex match: optional group present full")
+assert(List.at(m3, 1) == "abc", "regex match: group 1")
+assert(List.at(m3, 2) == nil, "regex match: optional group missing")
+
+# --- find_all ---
+all = Regex.find_all("\\d+", "a1 b22 c333")
+assert(List.length(all) == 3, "regex find_all: length")
+assert(List.at(all, 0) == "1", "regex find_all: 0")
+assert(List.at(all, 1) == "22", "regex find_all: 1")
+assert(List.at(all, 2) == "333", "regex find_all: 2")
+
+none = Regex.find_all("\\d+", "abc")
+assert(List.length(none) == 0, "regex find_all: no matches")
+
+# --- replace ---
+r = Regex.replace("\\s+", "a   b  c", " ")
+assert(r == "a b c", "regex replace: whitespace")
+
+r2 = Regex.replace("(\\w+)", "hi there", "[$1]")
+assert(r2 == "[hi] [there]", "regex replace: group ref")
+
+r3 = Regex.replace("x", "abc", "X")
+assert(r3 == "abc", "regex replace: no match unchanged")
+
+r4 = Regex.replace("(\w+)", "hi", "[$1]$$")
+assert(r4 == "[hi]$", "regex replace: $$ escape")
+
+r5 = Regex.replace("(\d+)", "a12b", "($0)")
+assert(r5 == "a(12)b", "regex replace: $0 whole match")
+
+# --- split ---
+s = Regex.split("\\s*,\\s*", "a , b,c")
+assert(List.length(s) == 3, "regex split: length")
+assert(List.at(s, 0) == "a", "regex split: 0")
+assert(List.at(s, 1) == "b", "regex split: 1")
+assert(List.at(s, 2) == "c", "regex split: 2")
+
+s2 = Regex.split("\\s+", "a   b  c")
+assert(List.length(s2) == 3, "regex split: ws length")
+
+# --- classes / escapes / anchors / quantifiers ---
+assert(Regex.test("[^0-9]+$", "abc") == true, "regex: negated class")
+assert(Regex.test("^[0-9]+$", "12345") == true, "regex: digit class")
+assert(Regex.test("^\\w+$", "hello_123") == true, "regex: word class")
+assert(Regex.test("^\\s+$", " \t\n") == true, "regex: space class")
+assert(Regex.test("ab{2,3}c", "abbc") == true, "regex: {n,m}")
+assert(Regex.test("ab{2,3}c", "abbbbc") == false, "regex: {n,m} too many")
+assert(Regex.test("ab?c", "ac") == true, "regex: ?")
+assert(Regex.test("ab?c", "abc") == true, "regex: ? present")
+assert(Regex.test("^a+$", "aaa") == true, "regex: +")
+assert(Regex.test("^a*$", "") == true, "regex: * empty")
+
+# --- more syntax coverage ---
+assert(Regex.test("a.b", "a\nb") == false, "regex: dot does not match newline")
+assert(Regex.test("^\\D+$", "abc") == true, "regex: \\D class")
+assert(Regex.test("^\\W+$", "***") == true, "regex: \\W class")
+assert(Regex.test("^\\S+$", "abc") == true, "regex: \\S class")
+assert(Regex.test("ab{2}c", "abbc") == true, "regex: {n} exact")
+assert(Regex.test("ab{2}c", "abbbc") == false, "regex: {n} exact no match")
+assert(Regex.test("ab{2,}c", "abbbbbc") == true, "regex: {n,} open")
+assert(Regex.test("(a|b)+", "babba") == true, "regex: grouped alternation + quantifier")
+
+# --- empty match / no-match behaviors ---
+em = Regex.match("a*", "bbb")
+assert(typeof(em) == "list", "regex: empty match returns list")
+assert(List.at(em, 0) == "", "regex: empty match is empty string")
+
+# --- invalid patterns return Error (not crash) ---
+e = Regex.test("(", "x")
+assert(Error.is(e), "regex: invalid pattern returns Error")
+assert(typeof(Error.payload(e)) == "frame", "regex: error payload is frame")
+assert(String.contains(Error.message(e), "unclosed group"), "regex: error message")
+
+e2 = Regex.test("[abc", "x")
+assert(Error.is(e2), "regex: unclosed class error")
+
+e3 = Regex.test("*", "x")
+assert(Error.is(e3), "regex: bad quantifier error")
+
+e4 = Regex.test("[z-a]", "x")
+assert(Error.is(e4), "regex: bad range error")
+
+e5 = Regex.test("a{5,2}", "x")
+assert(Error.is(e5), "regex: bad quantifier range error")
+
+e6 = Regex.test("a{", "x")
+assert(Error.is(e6), "regex: bad quantifier syntax error")
+
+# --- catastrophic backtracking must not hang (linear-time engine) ---
+fun build(n, acc) do
+  if (n == 0) do
+    acc
+  else
+    build(n - 1, acc ++ "a")
+  end
+end
+
+long_s = build(10000, "") ++ "b"
+rslow = Regex.test("(a+)+$", long_s)
+assert(rslow == false, "regex: catastrophic pattern returns quickly (no match)")
+
+# anchored variant also safe
+rslow2 = Regex.test("^(a+)+$", long_s)
+assert(rslow2 == false, "regex: anchored catastrophic pattern returns quickly")
+
+# --- empty pattern / edge behaviors ---
+assert(Regex.test("", "abc") == true, "regex: empty pattern matches")
+em2 = Regex.match("", "abc")
+assert(List.at(em2, 0) == "", "regex: empty pattern match empty")
+
+mnog = Regex.match("abc", "zabcq")
+assert(List.length(mnog) == 1, "regex: no groups length 1")
+assert(List.at(mnog, 0) == "abc", "regex: no groups full")
+
+# split empty pattern splits into chars
+se = Regex.split("", "ab")
+assert(List.length(se) == 2, "regex: split empty pattern len")
+assert(List.at(se, 0) == "a", "regex: split empty pattern 0")
+assert(List.at(se, 1) == "b", "regex: split empty pattern 1")
+
+# invalid pattern returns Error for all APIs
+assert(Error.is(Regex.match("(", "x")), "regex: invalid match returns Error")
+assert(Error.is(Regex.find_all("(", "x")), "regex: invalid find_all returns Error")
+assert(Error.is(Regex.replace("(", "x", "y")), "regex: invalid replace returns Error")
+assert(Error.is(Regex.split("(", "x")), "regex: invalid split returns Error")
+
+print("Regex done!")

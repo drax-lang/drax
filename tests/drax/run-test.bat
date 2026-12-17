@@ -8,6 +8,8 @@
 
 .\bin\drax .\tests\drax\string.dx
 
+.\bin\drax .\tests\drax\regex.dx
+
 .\bin\drax .\tests\drax\frames.dx
 
 .\bin\drax .\tests\drax\large_frames.dx

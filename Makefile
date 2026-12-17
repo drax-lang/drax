@@ -24,6 +24,7 @@ FILES= ./src/dvm.c \
 	   ./src/mods/d_mod_http.c \
 	   ./src/mods/d_mod_list.c \
 	   ./src/mods/d_mod_native.c \
+	   ./src/mods/d_mod_regex.c \
 	   ./src/dperm.c \
 	   ./src/mods/d_http_parser.c
 
@@ -146,11 +147,13 @@ c_test:
 	$(CC) -o tests/c_test_http.o tests/c_tests/tests_http_parser.c src/mods/d_http_parser.c
 	$(CC) -o tests/c_test_list.o tests/c_tests/tests_list.c $(FILES) -lm $(LIBS)
 	$(CC) -o tests/c_test_vm.o tests/c_tests/tests_vm.c $(FILES) -lm $(LIBS)
+	$(CC) -o tests/c_test_regex.o tests/c_tests/tests_regex.c $(FILES) -lm $(LIBS)
 	./tests/c_test_lex.o
 	./tests/c_test_parser.o
 	./tests/c_test_http.o
 	./tests/c_test_list.o
 	./tests/c_test_vm.o
+	./tests/c_test_regex.o
 
 test:
 ifeq ($(TARGET_OS),WIN32)
@@ -183,4 +186,7 @@ clean:
 	rm -rf ./tests/c_test_lex.o
 	rm -rf ./tests/c_test_parser.o
 	rm -rf ./tests/c_test_http.o
+	rm -rf ./tests/c_test_list.o
+	rm -rf ./tests/c_test_vm.o
+	rm -rf ./tests/c_test_regex.o
 	rm -rf ./src/build

@@ -17,6 +17,7 @@
 #include "mods/d_mod_http.h"
 #include "mods/d_mod_list.h"
 #include "mods/d_mod_native.h"
+#include "mods/d_mod_regex.h"
 
 static drax_value __d_assert(d_vm* vm, int* stat) {
   drax_value b = pop(vm);
@@ -1369,4 +1370,19 @@ void create_native_modules(d_vm* vm) {
 
   put_fun_on_module(math, math_helper, sizeof(math_helper) / sizeof(drax_native_module_helper)); 
   put_mod_table(vm->envs->modules, DS_VAL(math));
+
+  /**
+   * Regex Module
+   */
+  drax_native_module* regex = new_native_module(vm, "Regex", 5);
+  const drax_native_module_helper regex_helper[] = {
+    {2, "test",     dregex_test},
+    {2, "match",    dregex_match},
+    {2, "find_all", dregex_find_all},
+    {3, "replace",  dregex_replace},
+    {2, "split",    dregex_split},
+  };
+
+  put_fun_on_module(regex, regex_helper, sizeof(regex_helper) / sizeof(drax_native_module_helper));
+  put_mod_table(vm->envs->modules, DS_VAL(regex));
 }
