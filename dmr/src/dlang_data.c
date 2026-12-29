@@ -82,6 +82,7 @@ static const char* const MOD_List[] = {
   "length/1",
   "map/2",
   "pop/1",
+  "reduce/3",
   "remove_at/2",
   "replace_at/3",
   "shift/1",
@@ -120,6 +121,11 @@ static const char* const MOD_Math[] = {
   0
 };
 
+static const char* const MOD_Native[] = {
+  "load/1",
+  0
+};
+
 static const char* const MOD_Number[] = {
   "floor_div/2",
   "is_even/1",
@@ -147,6 +153,7 @@ static const char* const MOD_String[] = {
   "copy/2",
   "copy/3",
   "length/1",
+  "replace/3",
   "split/2",
   "to_lowercase/1",
   "to_number/1",
@@ -171,6 +178,7 @@ const dlang_module DLANG_MODULES[] = {
   { "Http", MOD_Http },
   { "List", MOD_List },
   { "Math", MOD_Math },
+  { "Native", MOD_Native },
   { "Number", MOD_Number },
   { "Os", MOD_Os },
   { "String", MOD_String },

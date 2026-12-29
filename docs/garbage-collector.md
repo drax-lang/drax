@@ -36,10 +36,10 @@ The collector only runs where every value in use is reachable from the
 roots. In the VM that is the start of a call: the function and the
 arguments are on the value stack.
 
-Native functions keep values in C variables, which are not roots. A
-native function that runs Drax code (`List.map`, `List.filter`,
-`List.tap` call a callback) puts the list, the function and the partial
-result on the value stack while the callback runs.
+Native functions keep values in C variables, which are not roots.
+`List.map`, `List.filter`, `List.tap` and `List.reduce` put the list,
+the function and the partial result on the value stack while the callback
+runs. `List.reduce` replaces the accumulator in that slot after each call.
 
 `DGC_STRESS` (build flag) collects at every safe point. It is slow, but
 it turns a missing root into a use after free that AddressSanitizer

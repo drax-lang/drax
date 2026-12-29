@@ -71,6 +71,12 @@ mapped = List.map([1, 2, 3], fun (x) do
 end)
 assert(mapped == ["item 1", "item 2", "item 3"], "gc error: values of List.map collected")
 
+reduced = List.reduce(["a", "b", "c"], "start", fun (acc, x) do
+    Core.gc_swap()
+    acc ++ x
+end)
+assert(reduced == "startabc", "gc error: values of List.reduce collected")
+
 # deeply nested data is marked without recursion (no C stack overflow)
 fun nest(n, acc) do
     if (n == 0) do acc else nest(n - 1, [n, acc]) end

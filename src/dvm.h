@@ -70,7 +70,7 @@
 
 /* Common messages */
 #define MSG_STACK_OVERFLOW          "stack overflow: the maximum call depth was exceeded."
-#define MSG_NATIVE_OVERFLOW         "stack overflow: too many nested calls through native functions (List.map, List.filter, List.tap)."
+#define MSG_NATIVE_OVERFLOW         "stack overflow: too many nested calls through native functions (List.map, List.filter, List.tap, List.reduce)."
 #define MSG_NAME_IS_NOT_DEFINED     "'%s' is not defined."
 #define MSG_NUMBER_OF_INVALID_ARGS  "Number of invalid arguments, expected %d arguments."
 #define MSG_BAD_AGR_ARITH_OP        "Bad argument in arithmetic expression."
