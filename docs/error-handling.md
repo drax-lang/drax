@@ -71,10 +71,10 @@ ratio?(10, 2)     # 5, the value as it is
 ```
 
 `f?(...)` catches every runtime error of the call, at any depth (the functions
-called by `f`, and the callbacks of `List.map`, `List.filter`, `List.tap`). The
-error becomes an `Error` whose payload is the message. An error that `f`
-returns by itself passes through unchanged, so both kinds are handled the same
-way after the call.
+called by `f`, and the callbacks of `List.map`, `List.filter`, `List.tap` and
+`List.reduce`). The error becomes an `Error` whose payload is the message. An
+error that `f` returns by itself passes through unchanged, so both kinds
+are handled the same way after the call.
 
 What is protected is the execution of the call. These still end the program,
 because they happen before the call starts:

@@ -105,6 +105,10 @@ assert(Error.is(String.contains?(1, 2)), "error handling error: protected native
 assert(Error.is(List.map?([1, 2], fun(x) x + 'a' end)), "error handling error: failure inside a callback")
 assert(List.map?([1, 2], fun(x) x + 1 end) == [2, 3], "error handling error: callback without failure")
 assert(Error.is(List.filter?([1], fun(x) deep(x) end)), "error handling error: failure deep inside a callback")
+assert(Error.is(List.reduce?(1, 0, fun(acc, x) x end)), "error handling error: expected a list in reduce")
+assert(Error.is(List.reduce?([1, 'x'], 0, fun(acc, x) acc + x end)), "error handling error: failure inside reduce")
+assert(Error.is(List.reduce?([1], 0, fun(x) x end)), "error handling error: wrong reducer arity")
+assert(Error.message(List.reduce?([], 0, 1)) == "Expected a function as third argument", "error handling error: invalid reducer")
 
 ### a call that is not a function, wrong arity
 f = nil

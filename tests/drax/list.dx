@@ -175,6 +175,13 @@ assert(['sdf=asdf', 'sadfasd=', 'sdfadf=97'] |> List.map(fun(v) do String.split(
 
 assert(List.map([1, 2, 3], Number.is_even) == [false, true, false], "list error: map with built-in function did not return expected result")
 
+## reduce
+
+assert(List.reduce([1, 2, 3], 0, fun (acc, x) acc + x end) == 6, "list error: reduce sum")
+assert([1, 2, 3] |> List.reduce(4, fun (acc, x) acc * 10 + x end) == 4123, "list error: reduce order")
+assert(List.reduce([], "seed", fun (acc, x) 0 end) == "seed", "list error: reduce on empty list")
+assert(List.reduce([[2], [3]], [1], List.concat) == [1, 2, 3], "list error: reduce with built-in function")
+
 ## filter
 
 assert(List.filter([1, 2, 3, 4, 5, 6], fun (x) x > 3 end) == [4, 5, 6], "list error: filter did not return expected values")

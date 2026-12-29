@@ -221,8 +221,8 @@ allocation per variable.
 out of memory, like `max_heap_size` in Erlang. Tail calls never count
 towards it. At the default limit, body recursion uses about 700 MB.
 
-`MAX_NATIVE_NESTING` protects the C stack. `List.map`, `List.filter` and
-`List.tap` call Drax functions by running a nested VM loop in C. A
+`MAX_NATIVE_NESTING` protects the C stack. `List.map`, `List.filter`,
+`List.tap` and `List.reduce` call Drax functions in a nested VM loop in C. A
 recursion that goes *through* them (a function that calls `List.map` with
 itself as the callback) nests one C loop per level, so it has a much
 smaller limit. Recursion between Drax functions never uses the C stack.

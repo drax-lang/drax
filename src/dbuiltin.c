@@ -1285,7 +1285,7 @@ void create_native_modules(d_vm* vm) {
   /**
    * List Module
    */ 
-  drax_native_module* list = new_native_module(vm, "List", 21);
+  drax_native_module* list = new_native_module(vm, "List", 22);
   const drax_native_module_helper list_helper[] = {
     {2, "concat", __d_list_concat },
     {1, "head", __d_list_head},
@@ -1306,6 +1306,7 @@ void create_native_modules(d_vm* vm) {
     {1, "pop", __d_list_pop},
     {1, "shift", __d_list_shift},
     {2, "map", __d_list_map},
+    {3, "reduce", __d_list_reduce},
     {2, "filter", __d_list_filter},
     {2, "tap", __d_list_tap}
   };

@@ -46,8 +46,8 @@
 
 /**
  * Native functions that call Drax functions (List.map, List.filter,
- * List.tap) run a nested VM loop on the C stack. This is the maximum
- * number of those loops nested inside each other (recursion that goes
+ * List.tap, List.reduce) run a nested VM loop on the C stack. This is the
+ * maximum number of those loops nested inside each other (recursion that goes
  * through a native function), it keeps the C stack safe.
  */
 #ifndef MAX_NATIVE_NESTING
